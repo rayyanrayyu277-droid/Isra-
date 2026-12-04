@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cleaning Duty</title>
+<style>
+:root{--primary:#065f46;--primary2:#0d9488;--accent:#f59e0b;--bg:#eef2f1;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:18px;line-height:1.4;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 60px}
+
+.hero{background:linear-gradient(135deg,#064e3b 0%,var(--primary) 45%,var(--primary2) 100%);color:#fff;border-radius:0 0 28px 28px;padding:26px 20px 70px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero h1{margin:0;font-size:30px;letter-spacing:-.01em}
+.hero .date{margin-top:4px;opacity:.85;font-size:16px}
+.hero-row{display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative;z-index:1}
+.ring{width:96px;height:96px;flex:0 0 96px}
+.ring .label{font-size:20px;font-weight:800;fill:#fff}
+.ring .sub{font-size:11px;fill:rgba(255,255,255,.85)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:-44px 0 16px;position:relative;z-index:2}
+.stat{background:#fff;border-radius:18px;padding:12px;box-shadow:0 8px 24px rgba(15,23,42,.08)}
+.stat b{display:block;font-size:24px;color:var(--primary)}
+.stat.warn b{color:#b45309}
+.stat span{font-size:13px;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.btn{font:inherit;font-size:16px;font-weight:700;border:0;background:#fff;color:var(--text);border-radius:14px;padding:11px 16px;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(15,23,42,.12)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff}
+.btn.accent{background:var(--accent);color:#1f2937}
+.btn.ok{background:#16a34a;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.small{font-size:14px;padding:7px 12px;border-radius:10px;box-shadow:none}
+.btn.ghost{background:#f1f5f9;box-shadow:none}
+.btn.pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:8px;font-size:18px;box-shadow:none;border:1px solid var(--line)}
+
+.panel{background:var(--card);border-radius:22px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+h2{font-size:19px;margin:0}
+.muted{color:var(--muted);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.person{display:inline-flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;font-size:16px;font-weight:600;animation:pop .25s ease}
+.av{width:30px;height:30px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:0 0 30px}
+.x{background:none;border:none;color:#dc2626;font-size:18px;cursor:pointer;padding:0 2px;font-weight:800;line-height:1}
+
+.area{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-size:17px;font-weight:800}
+.area .ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+.area small{margin-left:auto;font-weight:600;color:var(--muted);font-size:14px}
+
+.duty{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;display:flex;gap:14px;box-shadow:0 2px 10px rgba(15,23,42,.05);border-left:5px solid var(--c);animation:fadeUp .35s ease both}
+.duty.approved{background:#f6fbf9}
+.duty.approved .title{text-decoration:line-through;color:var(--muted)}
+.num{flex:0 0 42px;height:42px;border-radius:14px;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+.body{flex:1;min-width:0}
+.title{font-weight:800;font-size:19px;line-height:1.25}
+.meta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.count{font-size:14px;font-weight:700;background:#f1f5f9;border-radius:999px;padding:3px 10px;color:var(--muted)}
+.count.full{background:#dcfce7;color:#166534}
+.badge{font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px}
+.badge.pending{background:#f1f5f9;color:#475569}
+.badge.proof{background:#fef3c7;color:#92400e}
+.badge.approved{background:#dcfce7;color:#166534}
+.names{margin:10px 0 0}
+.proof{margin-top:12px;display:flex;gap:12px;align-items:center;background:#fffbeb;border:1px dashed #f59e0b;border-radius:16px;padding:10px}
+.proof img{width:72px;height:72px;object-fit:cover;border-radius:12px;flex:0 0 72px;cursor:zoom-in}
+.proof .txt{flex:1;font-size:15px;color:#78350f}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
+.row .right{display:flex;gap:8px;flex-wrap:wrap}
+.empty-state{text-align:center;padding:30px 16px;color:var(--muted)}
+.empty-state .big{font-size:44px}
+
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.overlay.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:22px 20px 28px;max-height:85vh;overflow:auto;animation:up .28s ease}
+.sheet h2{margin-bottom:12px}
+.sheet label{display:block;font-weight:700;margin-top:10px}
+.sheet input,.sheet select,.sheet textarea{width:100%;font:inherit;font-size:18px;padding:12px;border:2px solid var(--line);border-radius:14px;margin:6px 0 12px;outline:none}
+.sheet input:focus,.sheet select:focus,.sheet textarea:focus{border-color:var(--primary2)}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.lightbox{max-width:100%;max-height:70vh;border-radius:16px;display:block;margin:0 auto}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:12px 20px;border-radius:999px;font-size:16px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+
+@media print{
+  .hero,.stats,.bar,.overlay,.toast,.proof,.row .right{display:none!important}
+  body{background:#fff}
+  .panel,.duty{box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-row">
+    <div>
+      <h1>🧹 Cleaning Duty</h1>
+      <div class="date" id="today"></div>
+    </div>
+    <svg class="ring" viewBox="0 0 96 96">
+      <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="9"/>
+      <circle id="ringFg" cx="48" cy="48" r="40" fill="none" stroke="#fde68a" stroke-width="9" stroke-linecap="round"
+        stroke-dasharray="251.3" stroke-dashoffset="251.3" transform="rotate(-90 48 48)" style="transition:stroke-dashoffset .6s ease"/>
+      <text x="48" y="50" text-anchor="middle" class="label" id="pct">0%</text>
+      <text x="48" y="66" text-anchor="middle" class="sub">today</text>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="statApproved">0 / 0</b><span>Approved today</span></div>
+    <div class="stat warn"><b id="statProof">0</b><span>Waiting approval</span></div>
+    <div class="stat"><b id="statPeople">0</b><span>People on duty</span></div>
+  </div>
+
+  <div class="bar">
+    <button class="btn primary" id="btnAssign">+ Assign duty</button>
+    <button class="btn accent" id="btnShuffle">🔀 Shuffle</button>
+    <button class="btn ghost" id="btnEdit">✏️ Edit</button>
+    <button class="btn ghost" id="btnPdf">⬇️ Download PDF</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="peopleTitle"></h2>
+      <button class="btn small primary" id="btnPeople">+ Add people</button>
+    </div>
+    <div class="chips" id="people"></div>
+  </div>
+
+  <div id="duties"></div>
+</div>
+
+<input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+<div class="overlay" id="overlay"><div class="sheet" id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'cleaningDuty.v3';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayKey = new Date().toDateString();
+
+const PALETTE = ['#059669','#0d9488','#2563eb','#7c3aed','#db2777','#ea580c','#ca8a04','#0891b2'];
+const AREA_ICONS = {'inside':'🕌','outside':'🌿','washroom':'🚿','kitchen':'🍵','parking':'🚗'};
+const colorFor = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; };
+const iconFor = a => { const k = Object.keys(AREA_ICONS).find(k => a.toLowerCase().includes(k)); return k ? AREA_ICONS[k] : '🧽'; };
+const initials = n => n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+const SEED = {
+  people: ['Ahmed', 'Yusuf', 'Rahim', 'Kareem'],
+  duties: [
+    {id:1, area:'Inside the mosque', name:'Clean the mic room inside the mosque', slots:1, assigned:[], proof:null, approved:false},
+    {id:2, area:'Inside the mosque', name:'Clean the fans and AC', slots:2, assigned:[], proof:null, approved:false},
+    {id:3, area:'Inside the mosque', name:'Vacuum the prayer carpets', slots:2, assigned:[], proof:null, approved:false},
+    {id:4, area:'Outside', name:'Sweep the front courtyard', slots:2, assigned:[], proof:null, approved:false},
+    {id:5, area:'Outside', name:'Clean the shoe racks', slots:1, assigned:[], proof:null, approved:false},
+    {id:6, area:'Washrooms', name:'Scrub washroom floors and taps', slots:2, assigned:[], proof:null, approved:false}
+  ],
+  day: todayKey
+};
+
+function load() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!s || !Array.isArray(s.duties)) s = JSON.parse(JSON.stringify(SEED));
+  if (s.day !== todayKey) { s.duties.forEach(d => { d.approved = false; d.proof = null; }); s.day = todayKey; }
+  return s;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch (e) { toast('Storage full. Try a smaller photo or remove old ones.'); return false; }
+}
+
+let S = load();
+let editing = false;
+let pendingDutyId = null;
+const nextId = () => Math.max(0, ...S.duties.map(d => d.id)) + 1;
+const statusOf = d => d.approved ? 'approved' : (d.proof ? 'proof' : 'pending');
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function sheet(html) { $('sheetBody').innerHTML = html; $('overlay').classList.add('open'); }
+function closeSheet() { $('overlay').classList.remove('open'); }
+$('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeSheet(); });
+
+const personChip = (n, extra = '') =>
+  `<span class="person"><span class="av" style="background:${colorFor(n)}">${esc(initials(n))}</span>${esc(n)}${extra}</span>`;
+
+const STATUS_LABEL = {pending:'Pending', proof:'Waiting approval', approved:'Approved ✅'};
+
+function dutyHtml(d, i) {
+  const full = d.assigned.length >= d.slots;
+  const st = statusOf(d);
+  const c = colorFor(d.area);
+  const names = d.assigned.length
+    ? d.assigned.map((n, j) => personChip(n, editing ? ` <button class="x" data-unas="${d.id}" data-j="${j}">×</button>` : '')).join('')
+    : '<span class="muted">No one added yet</span>';
+
+  let proofBlock = '';
+  if (d.proof) {
+    proofBlock = `<div class="proof">
+      <img src="${d.proof}" data-view="${d.id}" alt="Proof photo">
+      <div class="txt">${d.approved ? 'Approved. Photo kept as record.' : 'Photo received. Check it and approve.'}</div>
+    </div>`;
+  }
+
+  let actions = '';
+  if (!d.approved && !d.proof) {
+    actions += `<button class="btn small accent" data-photo="${d.id}" ${d.assigned.length ? '' : 'disabled'}>📷 Send photo</button>`;
+  }
+  if (d.proof && !d.approved) {
+    actions += `<button class="btn small ok" data-approve="${d.id}">✅ Approve</button>`;
+    actions += `<button class="btn small ghost" data-reject="${d.id}">↩ Redo</button>`;
+  }
+  if (d.approved && editing) actions += `<button class="btn small ghost" data-revoke="${d.id}">Undo approval</button>`;
+  if (editing) actions += `<button class="btn small ghost" data-deld="${d.id}">🗑 Delete</button>`;
+
+  return `
+  <div class="duty ${st === 'approved' ? 'approved' : ''}" style="--c:${c}" data-duty="${d.id}">
+    <div class="num">${i + 1}</div>
+    <div class="body">
+      <div class="title">${esc(d.name)}</div>
+      <div class="meta">
+        <span class="count ${full ? 'full' : ''}">${d.assigned.length} / ${d.slots} ${d.slots === 1 ? 'person' : 'people'}</span>
+        <span class="badge ${st}">${STATUS_LABEL[st]}</span>
+      </div>
+      <div class="names chips">${names}</div>
+      ${proofBlock}
+      <div class="row">
+        <div class="right">
+          ${!d.approved ? `<button class="btn small primary" data-add="${d.id}" ${full ? 'disabled' : ''}>+ Add</button>` : ''}
+        </div>
+        <div class="right">${actions}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  $('today').textContent = new Date().toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  const total = S.duties.length;
+  const approved = S.duties.filter(d => d.approved).length;
+  const waiting = S.duties.filter(d => d.proof && !d.approved).length;
+  const pct = total ? Math.round(approved / total * 100) : 0;
+  $('statApproved').textContent = `${approved} / ${total}`;
+  $('statProof').textContent = waiting;
+  $('statPeople').textContent = S.people.length;
+  $('pct').textContent = pct + '%';
+  $('ringFg').style.strokeDashoffset = 251.3 * (1 - pct / 100);
+  $('btnPdf').disabled = total === 0;
+  $('btnEdit').textContent = editing ? '✅ Done editing' : '✏️ Edit';
+  $('peopleTitle').textContent = `People doing the cleaning · ${S.people.length}`;
+  $('people').innerHTML = S.people.length
+    ? S.people.map((p, i) => personChip(p, editing ? ` <button class="x" data-rmp="${i}">×</button>` : '')).join('')
+    : '<span class="muted">No names added yet.</span>';
+
+  if (!total) {
+    $('duties').innerHTML = `<div class="panel empty-state"><div class="big">🧽</div><p>No duties yet. Tap "+ Assign duty" to add one.</p></div>`;
+    return;
+  }
+  const areas = [...new Set(S.duties.map(d => d.area))];
+  $('duties').innerHTML = areas.map(a => {
+    const items = S.duties.map((d, i) => ({d, i})).filter(x => x.d.area === a);
+    const dn = items.filter(x => x.d.approved).length;
+    return `<div class="area"><span class="ico" style="background:${colorFor(a)}">${iconFor(a)}</span>${esc(a)}<small>${dn}/${items.length} approved</small></div>` +
+      items.map(x => dutyHtml(x.d, x.i)).join('');
+  }).join('');
+}
+
+function pickPerson(id) {
+  const d = S.duties.find(x => x.id == id);
+  if (!S.people.length) return sheet(`<h2>No people yet</h2><p class="muted">Add people first.</p><div class="actions"><button class="btn primary" onclick="closeSheet()">OK</button></div>`);
+  const free = S.people.filter(p => !d.assigned.includes(p));
+  if (!free.length) return sheet(`<h2>Everyone is already on this duty</h2><div class="actions"><button class="btn primary" onclick="closeSheet()">OK</button></div>`);
+  sheet(`<h2>Add to: ${esc(d.name)}</h2>` +
+    free.map(p => `<button class="btn pick"><span class="av" style="background:${colorFor(p)}">${esc(initials(p))}</span>${esc(p)}</button>`).join('') +
+    `<div class="actions"><button class="btn ghost" onclick="closeSheet()">Cancel</button></div>`);
+  $('sheetBody').querySelectorAll('.btn.pick').forEach(b => b.onclick = () => {
+    d.assigned.push(b.textContent.trim());
+    save(); closeSheet(); render();
+    toast(`Added to "${d.name}"`);
+  });
+}
+
+/* Compress a photo so it fits comfortably in localStorage */
+function compressImage(file, maxSide = 900, quality = 0.7) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+  });
+}
+
+$('photoInput').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file || pendingDutyId == null) return;
+  try {
+    const d = S.duties.find(x => x.id == pendingDutyId);
+    d.proof = await compressImage(file);
+    if (save()) toast('Photo sent. Waiting for approval 📷');
+    else d.proof = null;
+    render();
+  } catch (err) { toast('Could not read that photo'); }
+  pendingDutyId = null;
+});
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, img');
+  if (!t) return;
+  const ds = t.dataset;
+
+  if (t.tagName === 'IMG' && ds.view !== undefined) {
+    const d = S.duties.find(x => x.id == ds.view);
+    return sheet(`<h2>${esc(d.name)}</h2><img class="lightbox" src="${d.proof}" alt="Proof"><div class="actions"><button class="btn ghost" onclick="closeSheet()">Close</button></div>`);
+  }
+  if (ds.add !== undefined) return pickPerson(ds.add);
+  if (ds.photo !== undefined) {
+    pendingDutyId = ds.photo;
+    return $('photoInput').click();
+  }
+  if (ds.approve !== undefined) {
+    const d = S.duties.find(x => x.id == ds.approve);
+    d.approved = true;
+    save(); render(); return toast('Approved ✅ Well done!');
+  }
+  if (ds.reject !== undefined) {
+    const d = S.duties.find(x => x.id == ds.reject);
+    if (!confirm('Remove the photo and ask them to redo?')) return;
+    d.proof = null; d.approved = false;
+    save(); render(); return toast('Sent back for redo');
+  }
+  if (ds.revoke !== undefined) {
+    S.duties.find(x => x.id == ds.revoke).approved = false;
+    save(); render(); return;
+  }
+  if (ds.rmp !== undefined) {
+    const idx = +ds.rmp, n = S.people[idx];
+    S.people.splice(idx, 1);
+    S.duties.forEach(d => d.assigned = d.assigned.filter(x => x !== n));
+    save(); render(); return toast(`${n} removed`);
+  }
+  if (ds.unas !== undefined) {
+    S.duties.find(x => x.id == ds.unas).assigned.splice(+ds.j, 1);
+    save(); return render();
+  }
+  if (ds.deld !== undefined) {
+    if (!confirm('Delete this duty?')) return;
+    S.duties = S.duties.filter(x => x.id != ds.deld);
+    save(); render(); return toast('Duty deleted');
+  }
+});
+
+$('btnPeople').onclick = () => {
+  sheet(`<h2>Add people</h2>
+    <p class="muted">Type names separated by commas.</p>
+    <textarea id="inNames" rows="3" placeholder="e.g. Ali, Hassan, Omar"></textarea>
+    <div class="actions"><button class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn primary" id="saveP">Add</button></div>`);
+  $('saveP').onclick = () => {
+    const before = S.people.length;
+    $('inNames').value.split(',').map(s => s.trim()).filter(Boolean).forEach(n => {
+      if (!S.people.includes(n)) S.people.push(n);
+    });
+    save(); closeSheet(); render();
+    toast(`${S.people.length - before} added`);
+  };
+};
+
+$('btnAssign').onclick = () => {
+  const areas = [...new Set(S.duties.map(d => d.area))];
+  sheet(`<h2>Assign duty</h2>
+    <label>Task<input id="inTask" placeholder="e.g. Clean the windows"></label>
+    <label>Area<input id="inArea" list="areas" value="${esc(areas[0] || '')}">
+      <datalist id="areas">${areas.map(a => `<option value="${esc(a)}">`).join('')}</datalist></label>
+    <label>People needed<select id="inSlots">${[1,2,3,4,5].map(n => `<option ${n === 2 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <div class="actions"><button class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn primary" id="saveD">Save</button></div>`);
+  $('saveD').onclick = () => {
+    const name = $('inTask').value.trim();
+    const area = $('inArea').value.trim() || 'Other';
+    if (!name) return toast('Please enter a task name');
+    S.duties.push({id: nextId(), area, name, slots: +$('inSlots').value, assigned: [], proof: null, approved: false});
+    save(); closeSheet(); render(); toast('Duty added');
+  };
+};
+
+$('btnShuffle').onclick = () => {
+  if (!S.people.length) return toast('Add people first');
+  const pool = [...S.people].sort(() => Math.random() - 0.5);
+  let k = 0;
+  S.duties.forEach(d => {
+    d.assigned = [];
+    const n = Math.min(d.slots, pool.length);
+    for (let s = 0; s < n; s++) { d.assigned.push(pool[k % pool.length]); k++; }
+  });
+  save(); render(); toast('Shuffled 🔀');
+};
+
+$('btnEdit').onclick = () => { editing = !editing; render(); };
+$('btnPdf').onclick = () => window.print();
+
+render();
+</script>
+</body>
+</html>
